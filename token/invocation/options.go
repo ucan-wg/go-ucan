@@ -31,7 +31,6 @@ func WithArgument(key string, val any) Option {
 func WithArguments(args *args.Args) Option {
 	return func(t *Token) error {
 		t.arguments.Include(args)
-
 		return nil
 	}
 }
@@ -62,6 +61,23 @@ func WithAudience(aud did.DID) Option {
 func WithMeta(key string, val any) Option {
 	return func(t *Token) error {
 		return t.meta.Add(key, val)
+	}
+}
+
+// WithMetaMap adds all key/value pairs in the provided map to the
+// Token's "meta" field.
+//
+// WithMetaMap can be used multiple times in the same call.
+// Accepted types for the value are: bool, string, int, int32, int64, []byte,
+// and ipld.Node.
+func WithMetaMap(m map[string]any) Option {
+	return func(t *Token) error {
+		for k, v := range m {
+			if err := t.meta.Add(k, v); err != nil {
+				return err
+			}
+		}
+		return nil
 	}
 }
 
